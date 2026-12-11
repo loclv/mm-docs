@@ -10,6 +10,7 @@ export default defineConfig({
 		mermaid({ autoTheme: true }),
 		starlight({
 			title: 'mm',
+			logo: { src: './src/assets/logo.svg', alt: 'mm logo' },
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/MichaelCurrin/auto-commit-msg' }],
 			sidebar: [
 				{

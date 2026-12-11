@@ -4,16 +4,15 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
-    "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.42.7",
-    "astro": "^7.2.10",
-    "astro-mermaid": "^2.2.0",
-    "mermaid": "^12.2.0",
-    "sharp": "^0.35.3"
-  }
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.5.0",
+    "astro-mermaid": "^2.2.2",
+    "mermaid": "^12.4.1"
+  },
+  "keywords": ["astro", "docs", "mm", "starlight"]
 }

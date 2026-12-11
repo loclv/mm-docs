@@ -1,6 +1,6 @@
 ---
 title: Chat modes
-description: Copy the subject and last assistant message from OpenCode, Antigravity, Claude Code or Codex.
+description: Copy the subject and last assistant message from OpenCode, Antigravity, Claude Code, Codex, Devin / Codeium, or Freebuff / Codebuff.
 ---
 
 Instead of deriving a message from file paths, `mm` can copy the current chat's
@@ -11,26 +11,49 @@ than by which files changed.
 ```sh
 mm --chat --print   # preview, auto-detecting the assistant
 mm --codex          # commit using the latest Codex log
+mm --devin --print  # preview the message copied from Devin / Codeium
+mm --freebuff --print # preview the message copied from Freebuff / Codebuff
 ```
 
 ## Flags and environment variables
 
 | Assistant | Flag | Session selector | Environment variables | Transcript location |
 | --- | --- | --- | --- | --- |
-| OpenCode | `--chat` | `--chat-session <ID>` | `OPENCODE_SESSION_ID` | `opencode session export <id>` |
+| OpenCode | `-o`, `--opencode`, `--oc` | `--chat-session <ID>` | `OPENCODE_SESSION_ID` | `opencode session export <id>` |
 | Antigravity | `--agy`, `--antigravity` | `--agy-session <ID>` | `ANTIGRAVITY_CONVERSATION_ID`, `GEMINI_CONVERSATION_ID`, `ANTIGRAVITY_BRAIN_DIR` | `~/.gemini/antigravity-ide/brain/<id>/.system_generated/logs/transcript.jsonl` |
-| Claude Code | `--claude` | `--claude-session <ID>` | `CLAUDE_SESSION_ID`, `CLAUDE_CONFIG_DIR` | `~/.claude/projects/<encoded-project-path>/<session-id>.jsonl` |
+| Claude Code | `--claude`, `--cc` | `--claude-session <ID>` | `CLAUDE_SESSION_ID`, `CLAUDE_CONFIG_DIR` | `~/.claude/projects/<encoded-project-path>/<session-id>.jsonl` |
 | Codex | `--codex` | `--codex-session <ID>` | `CODEX_SESSION_ID`, `CODEX_HOME` | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl.zst` |
+| Devin / Codeium | `--devin`, `--codeium` | `--devin-session <ID>`, `--codeium-session <ID>` | `DEVIN_SESSION_ID`, `DEVIN_HOME`, `DEVIN_SESSIONS_DB`, `DEVIN_DB_PATH` | `~/.local/share/devin/cli/sessions.db`, plus transcripts under `~/.local/share/devin/cli/transcripts` |
+| Freebuff / Codebuff | `--freebuff`, `--codebuff` | `--freebuff-session <ID>`, `--codebuff-session <ID>` | `FREEBUFF_SESSION_ID`, `CODEBUFF_SESSION_ID`, `FREEBUFF_CONFIG_DIR`, `CODEBUFF_CONFIG_DIR`, `FREEBUFF_HOME`, `CODEBUFF_HOME` | `~/.config/manicode/projects/<project>/chats/<chat-id>/chat-messages.json` |
+| Custom harness | `--hn` | `--hn-input <FILE>` | none | the file you pass |
 
+- Bare assistant names work too: `mm opencode`, `mm oc`, `mm agy`, `mm claude`,
+  `mm cc`, `mm codex`, `mm devin`, `mm codeium`, `mm freebuff` and `mm codebuff`
+  are the same as their flags.
+- Devin / Codeium sessions come from the Devin CLI SQLite database, read with
+  the `sqlite3` command, or from ATIF JSON, JSONL, or exported Markdown
+  trajectories. When `DEVIN_HOME` points at a folder, `mm` looks there first.
+  It also checks `~/.config/devin`, `~/.devin/transcripts`, `~/.devin/sessions`
+  and `~/.codeium/windsurf/cascade`.
+- Freebuff / Codebuff sessions are `chat-messages.json` files. When you run
+  `mm --freebuff` inside a repository, `mm` prefers a chat whose project folder
+  is the repository folder, and also checks repository-local
+  `.freebuff/chats/` and `.codebuff/chats/` folders.
+- `mm hn` copies from a custom harness and needs `--hn-input <FILE>`. Plain text:
+  the first line is the subject; the rest is the body. A JSON or JSONL chat file
+  works too: the last assistant message is copied, with its first line as the
+  subject (for example a graff `.session.json` or `.transcript.jsonl` file).
+  Without the option, `mm hn` stops
+  with an error and does not fall back.
 - `--chat` auto-detects the session: an explicit session flag wins, then the
-  environment variable, then the latest log. Antigravity, Claude Code and Codex
-  auto-detection prefers transcripts whose recorded working directory matches the
-  repository.
+  environment variable, then the latest log. Antigravity, Claude Code, Codex,
+  Devin and Freebuff auto-detection prefers transcripts whose recorded working
+  directory or project matches the repository.
 - The `--...-session` flags accept a session ID or a path to a transcript file,
   and imply their mode.
 - If you use a session selector together with a `--chat` mode elsewhere, the
   explicit flag decides which assistant is read. When several assistant flags
-  are given, Codex is checked first, then Claude Code, then Antigravity.
+  are given, the last one wins.
 - `--message` replaces the copied subject; the copied body is kept.
 
 Which transcript is read follows the same order every time:
@@ -39,20 +62,25 @@ Which transcript is read follows the same order every time:
 flowchart TD
     chat(["mm --chat"]) --> forced{"an assistant flag?"}
     forced -- "--codex" --> codex["Codex"]
-    forced -- "--claude" --> claude["Claude Code"]
+    forced -- "--claude, --cc" --> claude["Claude Code"]
+    forced -- "--opencode, --oc" --> opencode["opencode session export"]
     forced -- "--agy, --antigravity" --> antigravity["Antigravity"]
+    forced -- "--devin, --codeium" --> devin["Devin / Codeium"]
+    forced -- "--freebuff, --codebuff" --> freebuff["Freebuff / Codebuff"]
     forced -- no --> sessionq{"--chat-session given?"}
-    sessionq -- yes --> resolve["resolve against Claude Code, then Antigravity,<br/>then Codex, else opencode session export"]
+    sessionq -- yes --> resolve["resolve against Freebuff, then Devin, then<br/>Claude Code, Antigravity and Codex, else opencode session export"]
     sessionq -- no --> ocenv{"OPENCODE_SESSION_ID set?"}
     ocenv -- yes --> opencode["opencode session export"]
-    ocenv -- no --> otherenv{"CLAUDE_SESSION_ID, ANTIGRAVITY_CONVERSATION_ID<br/>or CODEX_SESSION_ID resolvable?"}
+    ocenv -- no --> otherenv{"FREEBUFF_SESSION_ID, CODEBUFF_SESSION_ID,<br/>DEVIN_SESSION_ID, CLAUDE_SESSION_ID,<br/>ANTIGRAVITY_CONVERSATION_ID or CODEX_SESSION_ID resolvable?"}
     otherenv -- yes --> picked["that assistant's log"]
-    otherenv -- no --> latestq{"an Antigravity, Claude Code or Codex log<br/>for this repository?"}
+    otherenv -- no --> latestq{"a matching log for this repository<br/>from Antigravity, Claude Code, Codex,<br/>Devin or Freebuff?"}
     latestq -- yes --> newest["the most recently modified one"]
     latestq -- no --> fail["Error: no session found"]
     codex --> read["read the transcript"]
     claude --> read
     antigravity --> read
+    devin --> read
+    freebuff --> read
     opencode --> read
     resolve --> read
     picked --> read
@@ -67,6 +95,8 @@ flowchart TD
 | Antigravity | First line of the latest user request from `<USER_REQUEST>`, with `@` file mentions stripped (max 72 characters), else the first line of the assistant message | Text of the last assistant `PLANNER_RESPONSE` |
 | Claude Code | First line of the latest user prompt, skipping tool results (max 72 characters), else the first line of the assistant message | Text of the last assistant message |
 | Codex | Thread name from `session_index.jsonl`, else the first line of the latest user prompt (max 72 characters), else the first line of the assistant message | Text of the last assistant message or task completion |
+| Devin / Codeium | Session title, else the first line of the latest user prompt, else the first line of the assistant message | Text of the last assistant message, without thinking blocks or tool calls |
+| Freebuff / Codebuff | `title` in the chat file, else the first line of the first user prompt, else the first line of the assistant message | Text of the last assistant message, without reasoning blocks or `<think>` tags |
 
 Tool calls, reasoning, thinking and metadata are never copied. OpenCode's text
 parts are joined with newlines, matching its own `/copy` command. Codex `.zst`

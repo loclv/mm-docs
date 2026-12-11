@@ -20,7 +20,7 @@ mirror the files of the original TypeScript implementation.
 | `config.rs` | Reads the optional `mm.json` project settings |
 | `commitlint.rs` | Finds and loads the project's commitlint configuration |
 | `policy.rs` | Translates commitlint rules into generation constraints |
-| `chat.rs` | Reads OpenCode, Antigravity, Claude Code and Codex transcripts |
+| `chat.rs` | Reads OpenCode, Antigravity, Claude Code, Codex, Devin / Codeium, Freebuff / Codebuff, and custom harness transcripts |
 
 Constants in `lib.rs`: `AGGREGATE_MIN` (5) is the point where descriptions switch
 from file names to counts, `ROOT` (`repo root`) labels files at the top level, and
@@ -33,7 +33,7 @@ share the change selection at the top and the commit at the bottom:
 
 ```mermaid
 flowchart TD
-    argv(["mm [options]"]) --> parse["parse_args<br/>hand written: unknown options and<br/>positional arguments are errors"]
+    argv(["mm [options]"]) --> parse["parse_args<br/>hand written: bare long names are accepted;<br/>unknown options are errors"]
     parse -- "-h / --help, -v / --version" --> info["print help or version"]
     parse --> discover["Git::discover<br/>git rev-parse --show-toplevel"]
     discover -- "fails" --> err1["Error: not a git repository"]

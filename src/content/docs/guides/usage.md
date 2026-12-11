@@ -167,6 +167,12 @@ mm -s                             # commit only what is already staged
 mm -e                             # review the message in an editor
 mm --no-verify                    # bypass Git hooks
 mm --chat --print                 # preview the message copied from the current chat
+mm oc --print                     # preview the OpenCode message (`mm opencode` also works)
+mm cc --print                     # preview the Claude Code message (`mm claude` also works)
+mm --devin --print                # preview the Devin / Codeium message (`mm codeium` also works)
+mm --freebuff --print             # preview the Freebuff / Codebuff message (`mm codebuff` also works)
+mm hn --hn-input msg.txt --print  # preview a plain-text message from your own harness
+mm hn --hn-input .graff/sessions/last.transcript.jsonl --print  # or a graff JSONL transcript
 mm --verbose --print              # explain what mm is doing on stderr
 ```
 

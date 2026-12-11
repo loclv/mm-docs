@@ -8,8 +8,13 @@ mm [options]
 ```
 
 Arguments are parsed by hand rather than with a parser crate, so only the forms
-below are accepted: unknown options and positional arguments are errors. Options
-that take a value accept it either as the next argument or after `=`.
+below are accepted: unknown options and other positional arguments are errors.
+Long option names may be written without the leading `--`, so `mm codex --print`
+equals `mm --codex --print`. Assistant names (`opencode`, `oc`, `agy`,
+`antigravity`, `claude`, `cc`, `codex`, `devin`, `codeium`, `freebuff`,
+`codebuff`, `hn`) select that assistant the same way
+as their flags. Options that take a value accept it either as the next argument or
+after `=`.
 
 ## Options
 
@@ -22,21 +27,30 @@ that take a value accept it either as the next argument or after `=`.
 | `-m`, `--message <MSG>` | Merge the generated description with an existing message, or override a chat subject |
 | `-s`, `--staged`, `--staged-only` | Only use staged changes; never fall back to unstaged changes |
 | `-c`, `--config <FILE>` | Use this commitlint configuration instead of searching |
-| `--chat`, `--from-chat` | Copy the chat subject and last assistant message (OpenCode, Antigravity, Claude Code or Codex) |
+| `--chat`, `--from-chat` | Copy the chat subject and last assistant message (OpenCode, Antigravity, Claude Code, Codex, Devin or Freebuff) |
 | `--chat-session <ID>` | Use a specific session ID or transcript path; implies `--chat` |
+| `-o`, `--opencode`, `--oc` | Copy from the current OpenCode session; implies `--chat` |
 | `--agy`, `--antigravity` | Copy from the latest Antigravity log; implies `--chat` |
 | `--agy-session <ID>` | Use a specific Antigravity conversation or transcript; implies `--agy` |
-| `--claude` | Copy from the latest Claude Code log; implies `--chat` |
+| `--claude`, `--cc` | Copy from the latest Claude Code log; implies `--chat` |
 | `--claude-session <ID>` | Use a specific Claude Code session or transcript; implies `--claude` |
 | `--codex` | Copy from the latest Codex log; implies `--chat` |
 | `--codex-session <ID>` | Use a specific Codex session or transcript; implies `--codex` |
+| `--devin`, `--codeium` | Copy from the latest Devin / Codeium log; implies `--chat` |
+| `--devin-session <ID>`, `--codeium-session <ID>` | Use a specific Devin / Codeium session or transcript; implies `--devin` |
+| `--freebuff`, `--codebuff` | Copy from the latest Freebuff / Codebuff log; implies `--chat` |
+| `--freebuff-session <ID>`, `--codebuff-session <ID>` | Use a specific Freebuff / Codebuff session or transcript; implies `--freebuff` |
+| `--hn` | Copy a message from a custom harness file; implies `--chat` |
+| `--hn-input <FILE>` | Read a plain-text, JSON, or JSONL message file; implies `--hn` |
 | `--no-verify` | Bypass Git commit hooks |
 | `--verbose` | Show what the tool is doing on stderr |
 | `-h`, `--help` | Show help and exit |
 | `-v`, `-V`, `--version` | Show the version and exit |
 
 Options taking a value: `--message`, `--config`, `--chat-session`,
-`--agy-session`, `--claude-session` and `--codex-session`. Omitting the value is
+`--agy-session`, `--claude-session`, `--codex-session`, `--devin-session`,
+`--codeium-session`, `--freebuff-session`, `--codebuff-session` and
+`--hn-input`. Omitting the value is
 an error:
 
 ```text

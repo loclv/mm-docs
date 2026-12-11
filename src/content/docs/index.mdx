@@ -1,40 +1,101 @@
 ---
-title: Welcome to Starlight
-description: Get started building your docs site with Starlight.
-template: splash # Remove or comment out this line to display the site sidebar on this page.
+title: mm
+description: Generate a Conventional Commit message from Git changes and commit it in one step.
+template: splash
 hero:
-  tagline: Congrats on setting up a new Starlight project!
-  image:
-    file: ../../assets/houston.webp
+  tagline: A deterministic, path-based Conventional Commit message generator written in Rust.
   actions:
-    - text: Example Guide
-      link: /guides/example/
+    - text: Installation
+      link: /guides/installation/
       icon: right-arrow
-    - text: Read the Starlight docs
-      link: https://starlight.astro.build
+    - text: CLI reference
+      link: /reference/cli/
       icon: external
       variant: minimal
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
-## Next steps
+`mm` is a Linux, macOS and Windows command-line tool that looks at the changes
+Git reports, writes a Conventional Commit message from their paths, and commits
+them — all in one step:
+
+```sh
+mm
+```
+
+There is no AI and no network call. A path such as `docs/usage.md` always
+produces the same message, so the output is predictable and reviewable. If the
+project has a [commitlint](/guides/commitlint/) configuration, its type, scope
+and length rules shape the generated message too.
+
+Inside OpenCode, Antigravity, Claude Code or Codex, `mm --chat` can instead copy
+the session title and last assistant message — see
+[Chat modes](/guides/chat-modes/).
+
+## Problems this solves
+
+Handing the commit step to an AI agent is expensive and usually unnecessary:
+
+- **Committing is a waste of tokens.** Asking an assistant to stage files and
+  write a message spends model tokens on work that needs no reasoning.
+- **The commit message already exists.** An agent session is its own log, so the
+  subject and the last answer are already the record of what changed — copying
+  them costs nothing, which is what [Chat modes](/guides/chat-modes/) do.
+- **Trivial changes do not deserve a model.** Creating, updating or deleting one
+  file is mechanical; `mm` derives the message from the path itself, offline and
+  in the time it takes Git to list the files.
+
+`mm` keeps the assistant out of the commit step. It is a single binary that runs
+from a terminal, a Git hook or a key binding, with any editor and any agent.
+
+## How it works
+
+{/* MDX pages are not transformed by astro-mermaid, so use the element its client script renders. */}
+<pre className="mermaid">{`flowchart TD
+    run(["mm [options]"]) --> chatq{"--chat?"}
+    chatq -- yes --> copied["copy the subject and last assistant message<br/>from the current AI session"]
+    chatq -- no --> changed["read the changes Git reports"]
+    changed --> stagedq{"is anything staged?"}
+    stagedq -- yes --> paths["infer the type from the path of each change"]
+    stagedq -- no --> worktree["use tracked worktree changes,<br/>committed with . as a pathspec"]
+    worktree --> paths
+    paths --> desc["describe the changes:<br/>file names for 1 to 4, counts for 5 or more"]
+    desc --> header["docs: update README.md"]
+    copied --> header
+    header --> printq{"--print?"}
+    printq -- yes --> stdout["print the message only"]
+    printq -- no --> commit["git commit"]
+`}</pre>
+
+- Staged changes are used when anything is staged. Otherwise tracked working-tree
+  changes are committed with `.` as a pathspec, and untracked files are ignored
+  unless `--add` is passed.
+- The Conventional Commit type is inferred from the changed paths: `docs` for
+  documentation, `test` for tests, `ci` for CI files, `build(deps)` for
+  dependency manifests, `chore` for configuration, and `feat` for a new file that
+  matches nothing else.
+- The description names the files for up to four changes and switches to counts
+  for larger sets, for example `chore: update 5 files`.
+- `--print` shows the message without touching the repository.
 
 <CardGrid stagger>
-	<Card title="Update content" icon="pencil">
-		Edit `src/content/docs/index.mdx` to see this page change.
+	<Card title="Install it" icon="rocket">
+		Build the binary from source with Cargo and put it on your `PATH`.
 	</Card>
-	<Card title="Change page layout" icon="document">
-		Delete `template: splash` in `src/content/docs/index.mdx` to display a
-		sidebar on this page.
+	<Card title="Day-to-day usage" icon="pencil">
+		Preview, stage, edit and commit with `mm` and its options.
 	</Card>
-	<Card title="Add new content" icon="add-document">
-		Add Markdown or MDX files to `src/content/docs` to create new pages.
+	<Card title="Project settings" icon="setting">
+		Turn Conventional Commits off or enable automatic staging with `mm.json`.
 	</Card>
-	<Card title="Configure your site" icon="setting">
-		Edit your `sidebar` and other config in `astro.config.mjs`.
+	<Card title="Copy a chat message" icon="comment">
+		Reuse the subject and last answer from an AI coding session.
 	</Card>
-	<Card title="Read the docs" icon="open-book">
-		Learn more in [the Starlight Docs](https://starlight.astro.build/).
+	<Card title="Follow commitlint" icon="approve-check">
+		Let the project's commitlint rules restrict types, scopes and length.
+	</Card>
+	<Card title="Read the code" icon="open-book">
+		Modules, pipelines and the development workflow.
 	</Card>
 </CardGrid>

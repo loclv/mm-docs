@@ -5,12 +5,29 @@ import mermaid from 'astro-mermaid';
 
 // https://astro.build/config
 export default defineConfig({
+	// Needed so Starlight emits absolute og:image / twitter:image URLs.
+	site: 'https://michaelcurrin.github.io/auto-commit-msg/',
 	integrations: [
 		// Must come before Starlight so the mermaid code blocks are transformed.
 		mermaid({ autoTheme: true }),
 		starlight({
 			title: 'mm',
 			logo: { src: './src/assets/logo.svg', alt: 'mm logo' },
+			// Same preview image on every page; made with gen-og (see public/og.png).
+			head: [
+				{
+					tag: 'meta',
+					attrs: { property: 'og:image', content: 'https://michaelcurrin.github.io/auto-commit-msg/og.png' },
+				},
+				{
+					tag: 'meta',
+					attrs: { name: 'twitter:image', content: 'https://michaelcurrin.github.io/auto-commit-msg/og.png' },
+				},
+				{
+					tag: 'meta',
+					attrs: { name: 'twitter:card', content: 'summary_large_image' },
+				},
+			],
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/MichaelCurrin/auto-commit-msg' }],
 			sidebar: [
 				{

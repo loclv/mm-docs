@@ -1,5 +1,7 @@
 # Starlight Starter Kit: Docs for `mm`
 
+`mm` CLI - <https://github.com/loclv/mm>.
+
 ## Project Structure
 
 Inside of your Astro + Starlight project, you'll see the following folders and files:

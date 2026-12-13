@@ -16,6 +16,38 @@ equals `mm --codex --print`. Assistant names (`opencode`, `oc`, `agy`,
 as their flags. Options that take a value accept it either as the next argument or
 after `=`.
 
+## How arguments are parsed
+
+```mermaid
+flowchart TD
+    argv(["mm [arguments]"]) --> next["take the next argument"]
+    next --> bareq{"a bare word?<br/>codex, print, message=..."}
+    bareq -- yes --> bare["rewrite it as --name"]
+    bareq -- no --> match
+    bare --> match{"which option?"}
+    match -- "-h, --help" --> help["print help, exit 0"]
+    match -- "-v, -V, --version" --> version["print mm VERSION, exit 0"]
+    match -- "--completions SHELL" --> completions["print a bash, zsh or fish script, exit 0"]
+    match -- "a flag" --> set["set the matching Options field"]
+    match -- "a value option" --> valueq{"a value follows,<br/>or is given after =?"}
+    valueq -- no --> missing["Error: `--x` requires a value"]
+    valueq -- yes --> store["store the value"]
+    match -- "an assistant flag or name" --> agent["enable chat and select the assistant;<br/>the last assistant given wins"]
+    match -- "-os, -as, -cs" --> picker["select the assistant,<br/>then prompt for a recent session"]
+    match -- "an unknown -x" --> unknown["Error: unknown option"]
+    match -- "any other word" --> positional["Error: unexpected argument"]
+    set --> moreq{"more arguments?"}
+    store --> moreq
+    agent --> moreq
+    picker --> moreq
+    moreq -- yes --> next
+    moreq -- no --> run["execute with the collected options"]
+```
+
+A value option can appear in two forms, so `--message fix: tidy` and
+`--message=fix: tidy` are equivalent. Because the parser is hand-written, an
+unknown option prints the help text after the error.
+
 ## Options
 
 | Option | Meaning |

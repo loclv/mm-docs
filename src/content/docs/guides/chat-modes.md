@@ -102,6 +102,24 @@ Tool calls, reasoning, thinking and metadata are never copied. OpenCode's text
 parts are joined with newlines, matching its own `/copy` command. Codex `.zst`
 transcripts are decompressed with `zstd` or `zstdcat`.
 
+## Cleaning the body
+
+The copied assistant text is cleaned in a fixed order before it becomes the
+commit body:
+
+```mermaid
+flowchart TD
+    raw["the copied assistant text"] --> ansi["strip ANSI escapes<br/>and carriage-return artifacts"]
+    ansi --> tools["strip tool-call and thought residue<br/>and CLI output blocks"]
+    tools --> filler["strip greetings, lead-ins<br/>and sign-offs"]
+    filler --> urls["file:///Users/you/... becomes ~/..."]
+    urls --> repo["the current repository directory becomes ./"]
+    repo --> body["the commit body"]
+```
+
+A body that is left empty after cleaning counts as no copyable text, so the
+path-based message is used instead.
+
 ## Privacy and path sanitisation
 
 Local details are rewritten before the message is used:

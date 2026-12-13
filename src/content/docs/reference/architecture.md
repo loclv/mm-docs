@@ -26,6 +26,33 @@ Constants in `lib.rs`: `AGGREGATE_MIN` (5) is the point where descriptions switc
 from file names to counts, `ROOT` (`repo root`) labels files at the top level, and
 `NO_LINES_MSG` is the error shown when Git reports no changes.
 
+## Module flow
+
+`main.rs` delegates to `cli.rs`, which owns the run. The message builders read
+from Git and policy, and every description flows through the path helpers:
+
+```mermaid
+flowchart LR
+    main["main.rs<br/>map the result to an exit code"] --> cli["cli.rs<br/>parse arguments, orchestrate"]
+    cli --> completions["completions.rs<br/>bash, zsh and fish scripts"]
+    cli --> config["config.rs<br/>read mm.json"]
+    cli --> git["git.rs<br/>discover, changes, commit"]
+    cli --> commitlint["commitlint.rs<br/>find and load the config"]
+    cli --> chat["chat.rs<br/>read a transcript"]
+    cli --> generate["generate.rs<br/>assemble the header"]
+    commitlint --> policy["policy.rs<br/>rules as constraints"]
+    generate --> policy
+    generate --> conventional["conventional.rs<br/>type from a path"]
+    generate --> message["message.rs<br/>describe the changes"]
+    conventional --> paths["paths.rs<br/>split, quote, describe moves"]
+    message --> paths
+    git --> generate
+    generate --> git
+```
+
+`git.rs` both feeds `generate.rs` with `FileChange` values and performs the final
+commit, so the edge runs in both directions.
+
 ## Pipelines
 
 The whole run lives in `cli::execute`. Both the path-based and the chat pipeline

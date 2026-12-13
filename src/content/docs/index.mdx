@@ -52,8 +52,8 @@ from a terminal, a Git hook or a key binding, with any editor and any agent.
 
 ## How it works
 
-{/* MDX pages are not transformed by astro-mermaid, so use the element its client script renders. */}
-<pre className="mermaid">{`flowchart TD
+```mermaid
+flowchart TD
     run(["mm [options]"]) --> chatq{"--chat?"}
     chatq -- yes --> copied["copy the subject and last assistant message<br/>from the current AI session"]
     chatq -- no --> changed["read the changes Git reports"]
@@ -67,7 +67,7 @@ from a terminal, a Git hook or a key binding, with any editor and any agent.
     header --> printq{"--print?"}
     printq -- yes --> stdout["print the message only"]
     printq -- no --> commit["git commit"]
-`}</pre>
+```
 
 - Staged changes are used when anything is staged. Otherwise tracked working-tree
   changes are committed with `.` as a pathspec, and untracked files are ignored

@@ -12,6 +12,8 @@ Inside of your Astro + Starlight project, you'll see the following folders and f
 │   ├─assets/
 │   ├─content/
 │   │   └─docs/
+│   ├─integrations/
+│   │   └─beautiful-mermaid.mjs
 │   └─content.config.ts
 ├─astro.config.mjs
 ├─package.json
@@ -23,6 +25,39 @@ Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. 
 Images can be added to `src/assets/` and embedded in Markdown with a relative link.
 
 Static assets, like favicons, can be placed in the `public/` directory.
+
+## Diagrams
+
+Mermaid code fences are rendered to inline SVG at build time by
+[`beautiful-mermaid`](https://github.com/lukilabs/beautiful-mermaid), through
+`src/integrations/beautiful-mermaid.mjs`. Write them like any other code block,
+in Markdown or MDX:
+
+````md
+```mermaid
+flowchart TD
+  A --> B
+```
+````
+
+- **No client-side runtime.** The fence is replaced with an SVG during
+  `bun build`, so pages ship no Mermaid JavaScript.
+- **Theme-aware.** Colors are Starlight CSS custom properties, so a diagram
+  follows the light/dark theme without being re-rendered.
+- **Supported types.** Flowchart, state, sequence, class, ER, and XY charts are
+  detected from the diagram source.
+- **Fails loudly.** A diagram `beautiful-mermaid` cannot render stops the build
+  with an error naming the file.
+- **Readable by default.** The SVG is displayed at 1.25× its natural size, so
+  the library's 13px labels render at about 16px. Wide diagrams scroll
+  horizontally instead of shrinking.
+
+To change the default colors, spacing, or scale, pass options to the
+integration in `astro.config.mjs`:
+
+```js
+beautifulMermaid({ font: 'Inter', padding: 24, scale: 1.4 })
+```
 
 ## Commands
 

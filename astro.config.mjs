@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
-import mermaid from 'astro-mermaid';
+import beautifulMermaid from './src/integrations/beautiful-mermaid.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -9,7 +9,7 @@ export default defineConfig({
 	site: 'https://michaelcurrin.github.io/auto-commit-msg/',
 	integrations: [
 		// Must come before Starlight so the mermaid code blocks are transformed.
-		mermaid({ autoTheme: true }),
+		beautifulMermaid(),
 		starlight({
 			title: 'mm',
 			logo: { src: './src/assets/logo.svg', alt: 'mm logo' },

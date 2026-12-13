@@ -144,27 +144,66 @@ graph TD
 
 ## In this docs project
 
-Markdown pages under `src/content/docs/` render fenced code blocks with the
-`mermaid` language through the `astro-mermaid` integration — just write:
+Markdown and MDX pages under `src/content/docs/` render fenced code blocks with
+the `mermaid` language at build time through
+`src/integrations/beautiful-mermaid.mjs`. Write them like any other code block:
 
 ````md
 ```mermaid
-graph TD
+flowchart TD
   A --> B
 ```
 ````
 
-MDX pages are not transformed by `astro-mermaid`; use the element its client
-script renders instead (see `src/content/docs/index.mdx`):
+### How the integration works
 
-```mdx
-<pre className="mermaid">{`flowchart TD
-  A --> B`}</pre>
+- In `astro:config:setup` it registers a Sätteri **HAST** plugin on
+  `markdown.processor`. Astro 7 is required; the integration throws if the
+  processor is not Sätteri.
+- It adds `mermaid` to `syntaxHighlight.excludeLangs`, because Shiki runs before
+  user HAST plugins. This leaves `mermaid` fences as
+  `<pre><code class="language-mermaid">` for the plugin to find.
+- The plugin renders the fence with `renderMermaidSVG(source, options)` and
+  replaces the `<pre>` with a **raw HAST node** containing
+  `<div class="beautiful-mermaid">` plus the SVG. Raw HAST is emitted after
+  Markdown/MDX parsing, so smart punctuation cannot turn `--` into en-dashes or
+  wrap the SVG's `<style>` in a paragraph.
+- Rendering happens once, during the build. No Mermaid JavaScript reaches the
+  browser.
+- Colors default to Starlight CSS custom properties with `transparent: true`,
+  so diagrams follow the light/dark theme without being re-rendered.
+- The SVG's displayed `width`/`height` are scaled by `1.25` (`scale` option),
+  leaving the `viewBox` and internal layout unchanged. This makes the library's
+  fixed 13px labels render at roughly 16px; wide diagrams scroll instead of
+  shrinking.
+- The library's Google Fonts `@import` lines are stripped; pages make no
+  third-party font request.
+- A render failure is reported as a build error, so an unsupported diagram stops
+  `bun build` instead of shipping as plain text.
+
+### Configure
+
+Override any [`RenderOptions`](#renderoptions) key in `astro.config.mjs`:
+
+```js
+beautifulMermaid({ font: 'Inter', padding: 24, thoroughness: 5, scale: 1.4 })
 ```
 
-Use `beautiful-mermaid` when you need a **static asset** (an `.svg` file in
-`src/assets/`, an ASCII diagram in a terminal/README, or a themed render the
-integration cannot produce) rather than an inline code block.
+`scale` is integration-specific (default `1.25`); the rest are passed to
+`renderMermaidSVG`.
+
+Use a fenced code block, not the old `<pre className="mermaid">` element; the
+plugin only visits `code` nodes.
+
+### Supported syntax
+
+The diagrams on this site use flowcharts (`flowchart TD` / `flowchart LR`) with
+quoted labels and `<br/>` line breaks, which the renderer supports. Check the
+[supported diagram types](#supported-diagram-types) before adding another type.
+
+Use the package directly when you need a **static asset** (an `.svg` file in
+`src/assets/`, or an ASCII diagram in a terminal/README) rather than an inline
+code block.
 
 ## Key API
 

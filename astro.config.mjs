@@ -6,7 +6,7 @@ import beautifulMermaid from './src/integrations/beautiful-mermaid.mjs';
 // https://astro.build/config
 export default defineConfig({
 	// Needed so Starlight emits absolute og:image / twitter:image URLs.
-	site: 'https://michaelcurrin.github.io/auto-commit-msg/',
+	site: 'https://mmess.pages.dev/',
 	integrations: [
 		// Must come before Starlight so the mermaid code blocks are transformed.
 		beautifulMermaid(),
@@ -17,18 +17,18 @@ export default defineConfig({
 			head: [
 				{
 					tag: 'meta',
-					attrs: { property: 'og:image', content: 'https://michaelcurrin.github.io/auto-commit-msg/og.png' },
+					attrs: { property: 'og:image', content: 'https://mmess.pages.dev/og.png' },
 				},
 				{
 					tag: 'meta',
-					attrs: { name: 'twitter:image', content: 'https://michaelcurrin.github.io/auto-commit-msg/og.png' },
+					attrs: { name: 'twitter:image', content: 'https://mmess.pages.dev/og.png' },
 				},
 				{
 					tag: 'meta',
 					attrs: { name: 'twitter:card', content: 'summary_large_image' },
 				},
 			],
-			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/MichaelCurrin/auto-commit-msg' }],
+			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/loclv/mm' }],
 			sidebar: [
 				{
 					label: 'Getting started',

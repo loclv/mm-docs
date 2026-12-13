@@ -16,7 +16,7 @@ browser required. It supports six diagram types and 15 built-in themes.
 ## Install
 
 ```bash
-bun add beautiful-mermaid   # or: npm install beautiful-mermaid
+bun add beautiful-mermaid # or: npm install beautiful-mermaid
 ```
 
 ## Render to SVG
@@ -66,7 +66,7 @@ ASCII options: `useAscii`, `paddingX`, `paddingY`, `boxBorderPadding`,
 The renderer auto-detects the type from the source's first word.
 
 | Type | Opening |
-|------|---------|
+|---|---|
 | Flowchart | `graph TD` (also `LR`, `BT`, `RL`) |
 | State | `stateDiagram-v2` |
 | Sequence | `sequenceDiagram` |
@@ -117,7 +117,7 @@ without re-rendering (combine with `transparent: true`).
 ## RenderOptions
 
 | Option | Type | Default | Purpose |
-|--------|------|---------|---------|
+|---|---|---|---|
 | `bg` / `fg` | `string` | `#FFFFFF` / `#27272A` | Base colors (hex or CSS var) |
 | `line` | `string?` | derived | Edge/connector color |
 | `accent` | `string?` | derived | Arrow heads, highlights, chart series |
@@ -135,7 +135,7 @@ without re-rendering (combine with `transparent: true`).
 
 Edge styling inside the diagram (flowcharts and state diagrams):
 
-```
+```mermaid
 graph TD
   A --> B --> C
   linkStyle 0 stroke:#ff0000,stroke-width:2px
@@ -157,14 +157,14 @@ flowchart TD
 
 ### How the integration works
 
-- In `astro:config:setup` it registers a Sätteri **HAST** plugin on
+- In `astro:config:setup` it registers a Sätteri HAST plugin on
   `markdown.processor`. Astro 7 is required; the integration throws if the
   processor is not Sätteri.
 - It adds `mermaid` to `syntaxHighlight.excludeLangs`, because Shiki runs before
   user HAST plugins. This leaves `mermaid` fences as
   `<pre><code class="language-mermaid">` for the plugin to find.
 - The plugin renders the fence with `renderMermaidSVG(source, options)` and
-  replaces the `<pre>` with a **raw HAST node** containing
+  replaces the `<pre>` with a raw HAST node containing
   `<div class="beautiful-mermaid">` plus the SVG. Raw HAST is emitted after
   Markdown/MDX parsing, so smart punctuation cannot turn `--` into en-dashes or
   wrap the SVG's `<style>` in a paragraph.
@@ -201,7 +201,7 @@ The diagrams on this site use flowcharts (`flowchart TD` / `flowchart LR`) with
 quoted labels and `<br/>` line breaks, which the renderer supports. Check the
 [supported diagram types](#supported-diagram-types) before adding another type.
 
-Use the package directly when you need a **static asset** (an `.svg` file in
+Use the package directly when you need a static asset (an `.svg` file in
 `src/assets/`, or an ASCII diagram in a terminal/README) rather than an inline
 code block.
 

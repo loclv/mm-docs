@@ -40,15 +40,15 @@ flowchart TD
 ```
 ````
 
-- **No client-side runtime.** The fence is replaced with an SVG during
+- No client-side runtime. The fence is replaced with an SVG during
   `bun build`, so pages ship no Mermaid JavaScript.
-- **Theme-aware.** Colors are Starlight CSS custom properties, so a diagram
+- Theme-aware. Colors are Starlight CSS custom properties, so a diagram
   follows the light/dark theme without being re-rendered.
-- **Supported types.** Flowchart, state, sequence, class, ER, and XY charts are
+- Supported types. Flowchart, state, sequence, class, ER, and XY charts are
   detected from the diagram source.
-- **Fails loudly.** A diagram `beautiful-mermaid` cannot render stops the build
+- Fails loudly. A diagram `beautiful-mermaid` cannot render stops the build
   with an error naming the file.
-- **Readable by default.** The SVG is displayed at 1.25× its natural size, so
+- Readable by default. The SVG is displayed at 1.25× its natural size, so
   the library's 13px labels render at about 16px. Wide diagrams scroll
   horizontally instead of shrinking.
 

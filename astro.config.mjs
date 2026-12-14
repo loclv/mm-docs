@@ -6,7 +6,7 @@ import beautifulMermaid from './src/integrations/beautiful-mermaid.mjs';
 // https://astro.build/config
 export default defineConfig({
 	// Needed so Starlight emits absolute og:image / twitter:image URLs.
-	site: 'https://mmess.pages.dev/',
+	site: 'https://mmess-7um.pages.dev/',
 	integrations: [
 		// Must come before Starlight so the mermaid code blocks are transformed.
 		beautifulMermaid(),
@@ -17,11 +17,11 @@ export default defineConfig({
 			head: [
 				{
 					tag: 'meta',
-					attrs: { property: 'og:image', content: 'https://mmess.pages.dev/og.png' },
+					attrs: { property: 'og:image', content: 'https://mmess-7um.pages.dev/og.png' },
 				},
 				{
 					tag: 'meta',
-					attrs: { name: 'twitter:image', content: 'https://mmess.pages.dev/og.png' },
+					attrs: { name: 'twitter:image', content: 'https://mmess-7um.pages.dev/og.png' },
 				},
 				{
 					tag: 'meta',

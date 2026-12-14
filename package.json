@@ -14,5 +14,6 @@
     "astro": "^7.5.1",
     "beautiful-mermaid": "^1.1.3"
   },
-  "keywords": ["astro", "docs", "mm", "starlight"]
+  "keywords": ["astro", "docs", "mm", "starlight"],
+  "packageManager": "bun@1.4.6"
 }

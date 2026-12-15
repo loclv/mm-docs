@@ -7,11 +7,16 @@
 Inside of your Astro + Starlight project, you'll see the following folders and files:
 
 ```text
+├─docs/
+│   └─scripts.md
 ├─public/
 ├─src/
 │   ├─assets/
 │   ├─content/
 │   │   └─docs/
+│   │       ├─guides/
+│   │       ├─reference/
+│   │       └─index.md
 │   ├─integrations/
 │   │   └─beautiful-mermaid.mjs
 │   └─content.config.ts
@@ -20,7 +25,8 @@ Inside of your Astro + Starlight project, you'll see the following folders and f
 └─tsconfig.json
 ```
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+Starlight looks for `.md` files in the `src/content/docs/` directory. Each file is
+exposed as a route based on its file name.
 
 Images can be added to `src/assets/` and embedded in Markdown with a relative link.
 
@@ -31,7 +37,7 @@ Static assets, like favicons, can be placed in the `public/` directory.
 Mermaid code fences are rendered to inline SVG at build time by
 [`beautiful-mermaid`](https://github.com/lukilabs/beautiful-mermaid), through
 `src/integrations/beautiful-mermaid.mjs`. Write them like any other code block,
-in Markdown or MDX:
+in Markdown:
 
 ````md
 ```mermaid
@@ -66,8 +72,12 @@ All commands are run from the root of the project, from a terminal:
 | Command | Action |
 |---|---|
 | `bun install` | Installs dependencies |
-| `bun dev` | Starts local dev server at `localhost:4321` |
-| `bun build` | Build your production site to `./dist/` |
+| `bun run dev` | Starts local dev server at `localhost:4321` |
+| `bun run build` | Build your production site to `./dist/` |
+
+Use `bun run dev` or `node_modules/.bin/astro dev`, so the project uses its own
+Astro version. A global `astro` command can be an older version and fail to
+render the docs.
 
 ## Want to learn more?
 

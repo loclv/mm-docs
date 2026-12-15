@@ -14,8 +14,6 @@ hero:
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
-
 `mm` is a Linux, macOS and Windows command-line tool that looks at the changes
 Git reports, writes a Conventional Commit message from their paths, and commits
 them — all in one step:
@@ -80,23 +78,44 @@ flowchart TD
   for larger sets, for example `chore: update 5 files`.
 - `--print` shows the message without touching the repository.
 
-<CardGrid stagger>
-	<Card title="Install it" icon="rocket">
-		Build the binary from source with Cargo and put it on your `PATH`.
-	</Card>
-	<Card title="Day-to-day usage" icon="pencil">
-		Preview, stage, edit and commit with `mm` and its options.
-	</Card>
-	<Card title="Project settings" icon="setting">
-		Turn Conventional Commits off or enable automatic staging with `mm.json`.
-	</Card>
-	<Card title="Copy a chat message" icon="comment">
-		Reuse the subject and last answer from an AI coding session.
-	</Card>
-	<Card title="Follow commitlint" icon="approve-check">
-		Let the project's commitlint rules restrict types, scopes and length.
-	</Card>
-	<Card title="Read the code" icon="open-book">
-		Modules, pipelines and the development workflow.
-	</Card>
-</CardGrid>
+## Examples
+
+### Example 1: Basic usage, generate simple commit message for simple file changes
+
+```diff
+--- a/README.md
++++ b/README.md
+```
+
+```bash
+mm
+```
+
+git commit message output: "docs: update README.md".
+
+### Example 2: Copy AI chat session
+
+```bash
+mm --agy
+```
+
+git commit message output:
+
+```md
+docs: support ...
+
+Support for ...
+
+### Summary of Changes
+
+...
+```
+
+## Next steps
+
+- **[Install it](/guides/installation/):** Build the binary from source with Cargo and put it on your `PATH`.
+- **[Day-to-day usage](/guides/usage/):** Preview, stage, edit and commit with `mm` and its options.
+- **[Project settings](/guides/configuration/):** Turn Conventional Commits off or enable automatic staging with `mm.json`.
+- **[Copy a chat message](/guides/chat-modes/):** Reuse the subject and last answer from an AI coding session.
+- **[Follow commitlint](/guides/commitlint/):** Let the project's commitlint rules restrict types, scopes and length.
+- **[Read the code](/reference/architecture/):** Modules, pipelines and the development workflow.

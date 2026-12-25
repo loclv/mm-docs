@@ -67,9 +67,10 @@ flowchart TD
     printq -- no --> commit["git commit"]
 ```
 
-- Staged changes are used when anything is staged. Otherwise tracked working-tree
-  changes are committed with `.` as a pathspec, and untracked files are ignored
-  unless `--add` is passed.
+- Staged changes are used when anything is staged. Otherwise all changes,
+  including untracked files, are staged and committed (default
+  `autoAdd: true`). Set `"autoAdd": false` in `mm.json` to commit only tracked
+  worktree changes.
 - The Conventional Commit type is inferred from the changed paths: `docs` for
   documentation, `test` for tests, `ci` for CI files, `build(deps)` for
   dependency manifests, `chore` for configuration, and `feat` for a new file that

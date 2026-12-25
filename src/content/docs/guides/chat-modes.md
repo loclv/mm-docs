@@ -21,15 +21,17 @@ mm --freebuff --print # preview the message copied from Freebuff / Codebuff
 | --- | --- | --- | --- | --- |
 | OpenCode | `-o`, `--opencode`, `--oc` | `--chat-session <ID>` | `OPENCODE_SESSION_ID` | `opencode session export <id>` |
 | Antigravity | `--agy`, `--antigravity` | `--agy-session <ID>` | `ANTIGRAVITY_CONVERSATION_ID`, `GEMINI_CONVERSATION_ID`, `ANTIGRAVITY_BRAIN_DIR` | `~/.gemini/antigravity-ide/brain/<id>/.system_generated/logs/transcript.jsonl` |
-| Claude Code | `--claude`, `--cc` | `--claude-session <ID>` | `CLAUDE_SESSION_ID`, `CLAUDE_CONFIG_DIR` | `~/.claude/projects/<encoded-project-path>/<session-id>.jsonl` |
+| Claude Code | `--claude`, `--claudecode`, `--cc` | `--claude-session <ID>` | `CLAUDE_SESSION_ID`, `CLAUDE_CONFIG_DIR` | `~/.claude/projects/<encoded-project-path>/<session-id>.jsonl` |
 | Codex | `--codex` | `--codex-session <ID>` | `CODEX_SESSION_ID`, `CODEX_HOME` | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl.zst` |
 | Devin / Codeium | `--devin`, `--codeium` | `--devin-session <ID>`, `--codeium-session <ID>` | `DEVIN_SESSION_ID`, `DEVIN_HOME`, `DEVIN_SESSIONS_DB`, `DEVIN_DB_PATH` | `~/.local/share/devin/cli/sessions.db`, plus transcripts under `~/.local/share/devin/cli/transcripts` |
 | Freebuff / Codebuff | `--freebuff`, `--codebuff` | `--freebuff-session <ID>`, `--codebuff-session <ID>` | `FREEBUFF_SESSION_ID`, `CODEBUFF_SESSION_ID`, `FREEBUFF_CONFIG_DIR`, `CODEBUFF_CONFIG_DIR`, `FREEBUFF_HOME`, `CODEBUFF_HOME` | `~/.config/manicode/projects/<project>/chats/<chat-id>/chat-messages.json` |
 | Custom harness | `--hn` | `--hn-input <FILE>` | none | the file you pass |
 
 - Bare assistant names work too: `mm opencode`, `mm oc`, `mm agy`, `mm claude`,
-  `mm cc`, `mm codex`, `mm devin`, `mm codeium`, `mm freebuff` and `mm codebuff`
-  are the same as their flags.
+  `mm claudecode`, `mm cc`, `mm codex`, `mm devin`, `mm codeium`, `mm freebuff`
+  and `mm codebuff` are the same as their flags.
+- `-os`, `-as` and `-cs` show the five most recent OpenCode, Antigravity or
+  Codex sessions and ask you to pick one. Add `--print` to preview the message.
 - Devin / Codeium sessions come from the Devin CLI SQLite database, read with
   the `sqlite3` command, or from ATIF JSON, JSONL, or exported Markdown
   trajectories. When `DEVIN_HOME` points at a folder, `mm` looks there first.
@@ -46,9 +48,11 @@ mm --freebuff --print # preview the message copied from Freebuff / Codebuff
   Without the option, `mm hn` stops
   with an error and does not fall back.
 - `--chat` auto-detects the session: an explicit session flag wins, then the
-  environment variable, then the latest log. Antigravity, Claude Code, Codex,
-  Devin and Freebuff auto-detection prefers transcripts whose recorded working
-  directory or project matches the repository.
+  environment variable, then the latest log. Claude Code and Codex copy only a
+  transcript whose project path matches the repository, and Freebuff copies only
+  a chat for the repository, so a chat from another project is never copied.
+  Antigravity and Devin prefer a transcript whose recorded working directory or
+  project matches, then fall back to the latest one.
 - The `--...-session` flags accept a session ID or a path to a transcript file,
   and imply their mode.
 - If you use a session selector together with a `--chat` mode elsewhere, the
@@ -62,7 +66,7 @@ Which transcript is read follows the same order every time:
 flowchart TD
     chat(["mm --chat"]) --> forced{"an assistant flag?"}
     forced -- "--codex" --> codex["Codex"]
-    forced -- "--claude, --cc" --> claude["Claude Code"]
+    forced -- "--claude, --claudecode, --cc" --> claude["Claude Code"]
     forced -- "--opencode, --oc" --> opencode["opencode session export"]
     forced -- "--agy, --antigravity" --> antigravity["Antigravity"]
     forced -- "--devin, --codeium" --> devin["Devin / Codeium"]
@@ -92,8 +96,8 @@ flowchart TD
 | Assistant | Subject | Body |
 | --- | --- | --- |
 | OpenCode | Session title, else the first line of the latest user prompt (max 72 characters) | Last assistant text message, or a completed compaction summary |
-| Antigravity | First line of the latest user request from `<USER_REQUEST>`, with `@` file mentions stripped (max 72 characters), else the first line of the assistant message | Text of the last assistant `PLANNER_RESPONSE` |
-| Claude Code | First line of the latest user prompt, skipping tool results (max 72 characters), else the first line of the assistant message | Text of the last assistant message |
+| Antigravity | First line of the latest user request from `<USER_REQUEST>`, with `@` file mentions stripped (max 72 characters), else the first line of the assistant message | Text from the whole last assistant turn: every non-empty `PLANNER_RESPONSE`, joined by blank lines |
+| Claude Code | First line of the latest user prompt, skipping tool results (max 72 characters), else the first line of the assistant message | Text from the last assistant turn: every text block, joined by newlines |
 | Codex | Thread name from `session_index.jsonl`, else the first line of the latest user prompt (max 72 characters), else the first line of the assistant message | Text of the last assistant message or task completion |
 | Devin / Codeium | Session title, else the first line of the latest user prompt, else the first line of the assistant message | Text of the last assistant message, without thinking blocks or tool calls |
 | Freebuff / Codebuff | `title` in the chat file, else the first line of the first user prompt, else the first line of the assistant message | Text of the last assistant message, without reasoning blocks or `<think>` tags |

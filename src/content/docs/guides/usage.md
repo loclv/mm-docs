@@ -19,6 +19,7 @@ mm           # generate and commit
 | `-a`, `--add` | Stage all changes, including untracked files, then commit |
 | `-e`, `--edit` | Open the generated message in Git's editor before committing |
 | `-p`, `--print` | Print the message and exit; never commit (`-d`, `--dry-run` are aliases) |
+| `--json` | Print the message as JSON (`type`, `scope`, `subject`, `body`, `files`); implies `--print` |
 | `-m`, `--message <MSG>` | Merge the generated description with an existing message, or override a chat subject |
 | `-s`, `--staged` | Only use staged changes; never fall back to unstaged changes |
 | `-c`, `--config <FILE>` | Use this commitlint configuration instead of searching |
@@ -50,20 +51,22 @@ flowchart TD
 ```
 
 1. If anything is staged, only the staged changes are used.
-2. If nothing is staged, tracked working-tree changes are committed with `.` as a
-   pathspec, like `git commit -m MSG .`.
-3. Untracked files are ignored unless `--add` is passed.
+2. If nothing is staged, `mm` stages all changes, including untracked files, and
+   commits them. This is the default (`autoAdd: true`).
+3. With `"autoAdd": false` in `mm.json`, tracked working-tree changes are
+   committed with `.` as a pathspec, like `git commit -m MSG .`, and untracked
+   files are ignored unless `--add` is passed.
 
-`--staged` disables step 2, so an empty index becomes an error instead of falling
-back to the worktree.
+`--staged` disables the fallback, so an empty index becomes an error instead of
+using the worktree.
 
 `--print` never changes the repository. `--add` stages only for a real commit, so
 `mm --print --add` still excludes untracked files from the preview; if only
 untracked files exist, it reports that it cannot find changes.
 
-If the project sets `"autoAdd": true` in [mm.json](/guides/configuration/), `mm`
-stages everything (including untracked files) when nothing is staged, unless
-`--add`, `--staged` or `--print` was passed.
+`autoAdd` defaults to `true`. Set `"autoAdd": false` in
+[mm.json](/guides/configuration/) to commit only tracked worktree changes when
+nothing is staged.
 
 ## How the message is built
 
@@ -76,20 +79,33 @@ flowchart TD
     countq -- "2 to 4" --> sameq{"every action the same?"}
     sameq -- yes --> list["update src/main.rs and src/lib.rs"]
     sameq -- no --> counts["update 1 file and create 1 file"]
-    countq -- "5 or more" --> counts2["update 5 files"]
+    countq -- "5 or more" --> counts2["update 5 files,<br/>path: src/main.rs..."]
 ```
 
 - One file: `chore: update src/main.rs`, `feat: create foo.rs`,
   `docs: update README.md`, `chore: delete old.txt`,
   `chore: rename a.rs to b.rs`.
-- Two to four files: the names are listed when the actions match, for example
-  `chore: update src/main.rs and src/lib.rs`. Mixed actions fall back to counts,
-  for example `chore: update 1 file and create 1 file`.
-- Five or more files: counts are used, for example `chore: update 5 files`.
+- Two to four files: the names are listed, grouped by action. For example
+  `chore: update src/main.rs and src/lib.rs`, or
+  `docs: update guide.md and create api.md`.
+- Five or more files: counts are used with a hint to the first changed path,
+  for example `chore: update 5 files, path: src/main.rs...`.
 - Renames are described as `move foo.rs to lib`, `rename foo.rs to bar.rs`, or
   `move and rename foo.rs to lib/bar.rs`, depending on what changed.
 - Paths keep their relative form. A path containing a space is wrapped in single
   quotes, so `a/foo bar.txt` appears as `'a/foo bar.txt'`.
+
+### Message body
+
+When `mm` generates the message, it also builds a body from the diff. Each part
+is limited to 256 characters and ends in `...` when it is cut:
+
+- README text: when the root `README.md` is modified along with other files, the
+  text added to it comes first. Heading markers, code fences and HTML comments
+  are removed, and lines are wrapped at 100 characters.
+- Code comments: added comment lines follow.
+
+An init project message such as `feat: init rust project` has no body.
 
 ### Types
 
@@ -166,6 +182,7 @@ mm -a                             # include untracked files, then commit
 mm -s                             # commit only what is already staged
 mm -e                             # review the message in an editor
 mm --no-verify                    # bypass Git hooks
+mm --json                         # print the message as JSON, without committing
 mm --chat --print                 # preview the message copied from the current chat
 mm oc --print                     # preview the OpenCode message (`mm opencode` also works)
 mm cc --print                     # preview the Claude Code message (`mm claude` also works)

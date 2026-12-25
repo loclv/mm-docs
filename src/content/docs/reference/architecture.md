@@ -21,6 +21,7 @@ mirror the files of the original TypeScript implementation.
 | `commitlint.rs` | Finds and loads the project's commitlint configuration |
 | `policy.rs` | Translates commitlint rules into generation constraints |
 | `chat.rs` | Reads OpenCode, Antigravity, Claude Code, Codex, Devin / Codeium, Freebuff / Codebuff, and custom harness transcripts |
+| `completions.rs` | Prints bash, zsh and fish completion scripts |
 
 Constants in `lib.rs`: `AGGREGATE_MIN` (5) is the point where descriptions switch
 from file names to counts, `ROOT` (`repo root`) labels files at the top level, and

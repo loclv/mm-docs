@@ -1,20 +1,57 @@
 ---
 title: Installation
-description: Build and install the mm binary from source with Cargo.
+description: Install the pre-built mm binary with Homebrew or Cargo, or build it from source.
 ---
 
-`mm` is a single Rust crate, so it is installed with Cargo. The commands below
-are written for macOS with zsh, but Cargo behaves the same way on Linux and
-Windows.
+`mm` runs on macOS, Linux and Windows. The Homebrew and cargo-binstall commands
+below install a pre-built binary, so they need no Rust toolchain. The source
+build needs Cargo.
 
 ## Requirements
 
 - Git on `PATH` — `mm` shells out to it for every change it reports.
-- Rust 1.85 or newer. The crate uses the 2024 edition.
+- Rust 1.85 or newer, only when you build from source. The crate uses the 2024
+  edition.
 - Node.js, optional. It is only needed when the project's commitlint
   configuration is a JavaScript or TypeScript file, or uses `extends` presets.
 
-## Install
+## Install with Homebrew
+
+On macOS or Linux:
+
+```sh
+brew tap loclv/tap
+brew install mm
+```
+
+With [nanobrew](https://github.com/justrach/nanobrew):
+
+```sh
+nb install loclv/tap/mm
+```
+
+To update later:
+
+```sh
+brew upgrade mm
+```
+
+## Install with cargo-binstall
+
+`cargo-binstall` downloads the pre-built binary from GitHub Releases without
+compiling it:
+
+```sh
+cargo binstall --git https://github.com/loclv/mm mm
+```
+
+## Download a pre-built archive
+
+The [GitHub Releases](https://github.com/loclv/mm/releases) page has archives for
+Linux (x86_64, aarch64), macOS (Intel, Apple Silicon) and Windows. Each release
+also publishes `SHA256SUMS.txt`.
+
+## Install from source
 
 From the repository root:
 
@@ -52,13 +89,20 @@ a single codegen unit, so the binary is small and optimized.
 
 ## Update and uninstall
 
-Reinstall after changing the source:
+With Homebrew:
+
+```sh
+brew upgrade mm
+brew uninstall mm
+```
+
+After changing the source, reinstall:
 
 ```sh
 cargo install --path . --force
 ```
 
-Remove the installed command:
+Remove the installed Cargo binary:
 
 ```sh
 cargo uninstall mm

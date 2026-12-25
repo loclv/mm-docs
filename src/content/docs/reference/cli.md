@@ -11,8 +11,8 @@ Arguments are parsed by hand rather than with a parser crate, so only the forms
 below are accepted: unknown options and other positional arguments are errors.
 Long option names may be written without the leading `--`, so `mm codex --print`
 equals `mm --codex --print`. Assistant names (`opencode`, `oc`, `agy`,
-`antigravity`, `claude`, `cc`, `codex`, `devin`, `codeium`, `freebuff`,
-`codebuff`, `hn`) select that assistant the same way
+`antigravity`, `claude`, `claudecode`, `cc`, `codex`, `devin`, `codeium`,
+`freebuff`, `codebuff`, `hn`) select that assistant the same way
 as their flags. Options that take a value accept it either as the next argument or
 after `=`.
 
@@ -52,21 +52,26 @@ unknown option prints the help text after the error.
 
 | Option | Meaning |
 | --- | --- |
+| `--completions <SHELL>` | Print a completion script for bash, zsh, or fish, then exit |
 | `-a`, `--add`, `--all` | Stage all changes, including untracked files, then commit |
 | `-e`, `--edit` | Open the generated message in Git's editor before committing |
 | `-n`, `--no-edit` | Accepted for compatibility; editing is already off by default |
 | `-p`, `--print`, `-d`, `--dry-run`, `--no-commit` | Print the message and exit without committing |
+| `--json` | Print the message as JSON (`type`, `scope`, `subject`, `body`, `files`); implies `--print` |
 | `-m`, `--message <MSG>` | Merge the generated description with an existing message, or override a chat subject |
 | `-s`, `--staged`, `--staged-only` | Only use staged changes; never fall back to unstaged changes |
 | `-c`, `--config <FILE>` | Use this commitlint configuration instead of searching |
-| `--chat`, `--from-chat` | Copy the chat subject and last assistant message (OpenCode, Antigravity, Claude Code, Codex, Devin or Freebuff) |
+| `--chat`, `--from-chat` | Copy the chat subject and last assistant message (OpenCode, Antigravity, Claude Code, Codex, Devin, Freebuff or a custom harness) |
 | `--chat-session <ID>` | Use a specific session ID or transcript path; implies `--chat` |
+| `-os` | Choose from the five most recent OpenCode sessions; implies `--opencode` |
 | `-o`, `--opencode`, `--oc` | Copy from the current OpenCode session; implies `--chat` |
 | `--agy`, `--antigravity` | Copy from the latest Antigravity log; implies `--chat` |
+| `-as` | Choose from the five most recent Antigravity sessions; implies `--agy` |
 | `--agy-session <ID>` | Use a specific Antigravity conversation or transcript; implies `--agy` |
-| `--claude`, `--cc` | Copy from the latest Claude Code log; implies `--chat` |
+| `--claude`, `--claudecode`, `--cc` | Copy from the latest Claude Code log; implies `--chat` |
 | `--claude-session <ID>` | Use a specific Claude Code session or transcript; implies `--claude` |
 | `--codex` | Copy from the latest Codex log; implies `--chat` |
+| `-cs` | Choose from the five most recent Codex sessions; implies `--codex` |
 | `--codex-session <ID>` | Use a specific Codex session or transcript; implies `--codex` |
 | `--devin`, `--codeium` | Copy from the latest Devin / Codeium log; implies `--chat` |
 | `--devin-session <ID>`, `--codeium-session <ID>` | Use a specific Devin / Codeium session or transcript; implies `--devin` |
@@ -79,11 +84,10 @@ unknown option prints the help text after the error.
 | `-h`, `--help` | Show help and exit |
 | `-v`, `-V`, `--version` | Show the version and exit |
 
-Options taking a value: `--message`, `--config`, `--chat-session`,
-`--agy-session`, `--claude-session`, `--codex-session`, `--devin-session`,
-`--codeium-session`, `--freebuff-session`, `--codebuff-session` and
-`--hn-input`. Omitting the value is
-an error:
+Options taking a value: `--completions`, `--message`, `--config`,
+`--chat-session`, `--agy-session`, `--claude-session`, `--codex-session`,
+`--devin-session`, `--codeium-session`, `--freebuff-session`,
+`--codebuff-session` and `--hn-input`. Omitting the value is an error:
 
 ```text
 Error: `--config` requires a value
@@ -101,6 +105,12 @@ Error: `--config` requires a value
 - `--config` configures commitlint only. Project settings such as
   `conventionalCommits` and `autoAdd` live in
   [mm.json](/guides/configuration/).
+- `--json` writes one JSON object with `type`, `scope`, `subject`, `body` and
+  `files` to stdout, and never commits.
+- Claude Code and Codex auto-detection copy only a session whose project path
+  matches the current repository, and Freebuff copies only a chat for the
+  current repository. Antigravity and Devin prefer a matching session, then
+  fall back to the latest one.
 - `--version` prints `mm <version>`.
 
 ## Streams and exit status

@@ -17,7 +17,7 @@ flowchart TD
     look -- no --> homeq{"is this directory $HOME<br/>or USERPROFILE?"}
     homeq -- no --> parent["move to the parent directory"]
     parent --> look
-    homeq -- yes --> defaults["defaults<br/>conventionalCommits = true, autoAdd = false"]
+    homeq -- yes --> defaults["defaults<br/>conventionalCommits = true, autoAdd = true"]
     read -- "unreadable or invalid JSON" --> err["Error: could not read the file,<br/>or invalid JSON in it"]
     read --> boolq{"conventionalCommits or conventional<br/>a JSON boolean?"}
     boolq -- no --> err2["Error: path: conventionalCommits must be a boolean"]
@@ -30,7 +30,7 @@ flowchart TD
 | Key | Aliases | Default | Effect |
 | --- | --- | --- | --- |
 | `conventionalCommits` | `conventional` | `true` | Whether generated messages carry a Conventional Commit type prefix |
-| `autoAdd` | `auto_add`, `autoCommit`, `auto_commit`, `autoStage`, `auto_stage`, `add` | `false` | Stage all changes (including untracked files) when nothing is staged |
+| `autoAdd` | `auto_add`, `autoCommit`, `auto_commit`, `autoStage`, `auto_stage`, `add` | `true` | Stage all changes (including untracked files) when nothing is staged |
 
 ## Conventional Commits
 
